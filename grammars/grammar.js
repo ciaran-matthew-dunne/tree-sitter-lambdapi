@@ -3,12 +3,10 @@ module.exports = grammar({
 
   extras: ($) => [$.comment, /\s/],
 
+  externals: ($) => [$.comment],
+
   rules: {
     source_file: ($) => repeat($.command),
-
-    // Comments
-    comment: (_) =>
-      choice(seq("//", /.*/), seq("/*", /[^*]*\*+([^/*][^*]*\*+)*/, "/")),
 
     // ---- Unicode/ASCII alternatives ----
     arrow: (_) => choice("→", "->"),
