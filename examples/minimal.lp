@@ -1,0 +1,1 @@
+constant symbol x : TYPE;

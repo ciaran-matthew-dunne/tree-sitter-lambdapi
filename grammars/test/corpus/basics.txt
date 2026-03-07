@@ -1,0 +1,121 @@
+================================================================================
+constant symbol
+================================================================================
+
+constant symbol Nat : TYPE;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (command
+    (symbol_command
+      (modifier)
+      (uid
+        (identifier
+          (regular_id)))
+      (term
+        (saterm
+          (aterm))))))
+
+================================================================================
+symbol with arrow type
+================================================================================
+
+symbol f : A -> B;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (command
+    (symbol_command
+      (uid
+        (identifier
+          (regular_id)))
+      (term
+        (saterm
+          (aterm
+            (term_id
+              (qid
+                (identifier
+                  (regular_id))))))
+        (arrow)
+        (term
+          (saterm
+            (aterm
+              (term_id
+                (qid
+                  (identifier
+                    (regular_id)))))))))))
+
+================================================================================
+simple rule
+================================================================================
+
+rule f x |-> x;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (command
+    (rule_command
+      (rule
+        (term
+          (saterm
+            (saterm
+              (aterm
+                (term_id
+                  (qid
+                    (identifier
+                      (regular_id))))))
+            (aterm
+              (term_id
+                (qid
+                  (identifier
+                    (regular_id)))))))
+        (hook_arrow)
+        (term
+          (saterm
+            (aterm
+              (term_id
+                (qid
+                  (identifier
+                    (regular_id)))))))))))
+
+================================================================================
+require statement
+================================================================================
+
+require std.bool;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (command
+    (require_command
+      (path
+        (qualified_id
+          (id_part
+            (regular_id))
+          (id_part
+            (regular_id)))))))
+
+================================================================================
+compute query
+================================================================================
+
+compute x;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (command
+    (query_command
+      (query
+        (compute_query
+          (term
+            (saterm
+              (aterm
+                (term_id
+                  (qid
+                    (identifier
+                      (regular_id))))))))))))

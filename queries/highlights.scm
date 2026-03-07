@@ -1,107 +1,159 @@
-; Keywords
 [
-  "abort"
-  "admit"
-  "admitted"
-  "apply"
-  "as"
-  "assert"
-  "assertnot"
-  "associative"
-  "assume"
-  "begin"
   "builtin"
   "coerce_rule"
-  "commutative"
-  "compute"
-  "constant"
-  "end"
-  "eval"
-  "eval"
-  "fail"
-  "flag"
-  "generalize"
-  "have"
-  "in"
-  "induction"
   "inductive"
-  "infix"
-  "injective"
-  "left"
-  "let"
   "notation"
-  "off"
-  "on"
   "opaque"
   "open"
+  "require"
+  "rule"
+  "symbol"
+  "unif_rule"
+] @keyword
+
+"TYPE" @constant
+
+(comment) @comment
+
+(symbol_command
+  (uid) @function
+  (term) @type
+)
+
+(symbol_def_command
+  (uid) @function
+  (term) @type
+)
+
+; proof tactics are @function
+[
+  "admit"
+  "apply"
+  "assume"
+  "eval"
+  "fail"
+  "generalize"
+  "have"
+  "induction"
   "orelse"
-  "postfix"
-  "prefix"
-  "print"
-  "private"
-  "protected"
-  "prover"
-  "prover_timeout"
-  "quantifier"
   "refine"
   "reflexivity"
   "remove"
   "repeat"
-  "require"
   "rewrite"
-  "right"
-  "rule"
-  "search"
-  "sequential"
-  "set"
   "simplify"
   "solve"
-  "symbol"
   "symmetry"
   "try"
-  "type"
-  "TYPE"
-  "unif_rule"
-  "verbose"
   "why3"
-  "with"
-] @keyword
+] @function
 
-; Operators
 [
+  "λ"
+  "Π"
   "→"
   "->"
-  "≔"
-  ":="
-  "≡"
-  "=="
   "↪"
   "|->"
   "⊢"
   "|-"
+  "`"
+  "≔"
+  ":="
+  "≡"
+  "=="
   ":"
+  "|"
+] @punctuation
+
+; modifiers are @attribute
+[
+  "private"
+  "protected"
+  "constant"
+  "associative"
+  "commutative"
+  "injective"
+  "sequential"
+  "left"
+  "right"
+  "infix"
+  "prefix"
+  "postfix"
+  "quantifier"
+] @attribute
+
+; misc @attribute
+[
+  "flag"
+  "verbose"
+  "on"
+  "off"
+] @attribute
+
+
+; Regular identifiers
+(uid) @variable
+(regular_id) @variable
+(escaped_id) @variable
+
+; Parameters
+(param
+  (uid) @variable)
+
+; Let bindings
+(let_term
+  "let" @keyword
+  (uid) @variable)
+
+; ============================================
+; SPECIAL VARIABLES (Light Gray #c1c0c0, italic)
+; ============================================
+
+; Wildcard
+(param
+  "_" @variable.special)
+"_" @variable.special
+
+; Meta variables
+(meta_var
+  "?" @variable.special
+  (int) @number)
+
+; Pattern variables
+(pattern_var
+  "$" @variable.special
+  (identifier) @variable.special)
+
+; ============================================
+; LITERALS
+; ============================================
+
+; Numbers (Purple #ab9df2)
+(int) @number
+(float) @number
+
+; Strings (Yellow #ffd866)
+(string) @string
+
+; Special strings in builtins (Orange #fc9867)
+(builtin_command
+  "builtin" @keyword
+  (string) @string.special
+  (qid) @function)
+
+; ============================================
+; PUNCTUATION (Gray #939293)
+; ============================================
+
+; Delimiters
+[
   ","
   ";"
   "."
-  "|"
-  "_"
-  "`"
-  "@"
-  "$"
-  "?"
-  "+"
-  "-"
-] @operator
+] @punctuation.delimiter
 
-; Special symbols
-[
-  "λ"
-  "\\"
-  "Π"
-  "forall"
-] @keyword.function
-
-; Delimiters
+; Brackets
 [
   "("
   ")"
@@ -111,155 +163,54 @@
   "}"
 ] @punctuation.bracket
 
-; Identifiers
-(uid) @variable
-(param "_" @variable.builtin)
-(param (uid) @variable.parameter)
-(regular_id) @variable
-(escaped_id) @variable
+; ============================================
+; QUERIES AND COMMANDS (Mixed)
+; ============================================
 
-; Qualified identifiers
-(qid) @variable
-(qid_expl) @variable
-(qualified_id) @variable
-(path) @namespace
+; Query keywords (Red/Pink #ff6188)
+[
+  "assert"
+  "assertnot"
+  "compute"
+  "print"
+  "search"
+  "type"
+  "prover"
+  "prover_timeout"
+] @keyword
 
-; Special identifiers
-(meta_var) @variable.special
-(pattern_var) @variable.special
+; ============================================
+; PROOF STRUCTURE
+; ============================================
 
-; Type annotations
-(param_list
-  ":" @punctuation.delimiter
-  (term) @type)
+; Proof keywords (Red/Pink #ff6188)
+; "proof" @keyword
 
-(symbol_command
-  ":" @punctuation.delimiter
-  (term) @type)
+; Proof endings (Yellow #ffd866 for prominence)
+(proof_end) @title
 
-(let_term
-  ":" @punctuation.delimiter
-  (term) @type)
+; ============================================
+; SPECIAL CONSTRUCTS
+; ============================================
 
-(constructor
-  ":" @punctuation.delimiter
-  (term) @type)
-
-(inductive_def
-  ":" @punctuation.delimiter
-  (term) @type)
-
-(binder
-  ":" @punctuation.delimiter
-  (term) @type)
-
-(assert_query
-  ":" @punctuation.delimiter
-  (term) @type)
-
-; Function/symbol definitions
-(symbol_command
-  "symbol" @keyword
-  (uid) @function.definition)
-
-(constructor
-  (uid) @constructor)
-
-(inductive_def
-  (uid) @type.definition)
-
-; Rules
-(rule
-  (term) @function.special
-  (term) @function.special)
-
-(unif_rule
-  (equation) @function.special)
-
-; Literals
-(int) @number
-(float) @number.float
-(string) @string
-(priority) @number
-
-; Comments
-(comment) @comment
-
-; Proof tactics
+; Have tactic with variable binding
 (tactic
-  [
-    "admit"
-    "apply"
-    "assume"
-    "eval"
-    "fail"
-    "generalize"
-    "have"
-    "induction"
-    "orelse"
-    "refine"
-    "reflexivity"
-    "remove"
-    "repeat"
-    "rewrite"
-    "set"
-    "simplify"
-    "solve"
-    "symmetry"
-    "try"
-    "why3"
-  ] @keyword.function)
-
-; Special tactic constructs
-(tactic
-  "have"
-  (uid) @variable.definition
-  ":"
-  (term) @type)
-
-(tactic
-  "set"
-  (uid) @variable.definition)
-
-(tactic
-  "generalize"
+  "have" @function
   (uid) @variable)
 
+; Set tactic with variable binding
 (tactic
-  "assume"
-  (param) @variable.parameter)
+  "set" @function
+  (uid) @variable)
 
-; Modifiers
-(modifier) @keyword.modifier
-(exposition) @keyword.modifier
+; Generalize tactic
+(tactic
+  "generalize" @function
+  (uid) @variable)
 
-; Builtin references
-(builtin_command
-  "builtin" @keyword
-  (string) @string.special
-  (qid) @function.builtin)
+; ============================================
+; ERROR HANDLING
+; ============================================
 
-; Query types
-(assert_query
-  ["assert" "assertnot"] @keyword.function)
-(compute_query "compute" @keyword.function)
-(print_query "print" @keyword.function)
-(proofterm_query) @keyword.function
-(flag_query "flag" @keyword.function)
-(prover_query "prover" @keyword.function)
-(prover_timeout_query "prover_timeout" @keyword.function)
-(verbose_query "verbose" @keyword.function)
-(type_query "type" @keyword.function)
-(search_query "search" @keyword.function)
-
-; Debug operators
-(debug_query
-  ["+" "-"] @operator)
-
-; Proof structure
-(proof_end) @keyword
-(proof "begin" @keyword)
-(subproof ["{" "}"] @punctuation.bracket)
-
-; Error highlighting for incomplete constructs
-(ERROR) @error
+; Error nodes (Red/Pink #ff6188)
+(ERROR) @keyword

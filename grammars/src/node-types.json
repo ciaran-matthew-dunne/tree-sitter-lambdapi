@@ -220,6 +220,10 @@
           "named": true
         },
         {
+          "type": "symbol_def_command",
+          "named": true
+        },
+        {
           "type": "unif_rule_command",
           "named": true
         }
@@ -339,7 +343,7 @@
     "fields": {},
     "children": {
       "multiple": false,
-      "required": true,
+      "required": false,
       "types": [
         {
           "type": "string",
@@ -487,6 +491,10 @@
       "types": [
         {
           "type": "env",
+          "named": true
+        },
+        {
+          "type": "identifier",
           "named": true
         },
         {
@@ -1143,10 +1151,6 @@
       "required": true,
       "types": [
         {
-          "type": "assign",
-          "named": true
-        },
-        {
           "type": "modifier",
           "named": true
         },
@@ -1156,6 +1160,37 @@
         },
         {
           "type": "proof",
+          "named": true
+        },
+        {
+          "type": "term",
+          "named": true
+        },
+        {
+          "type": "uid",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "symbol_def_command",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "assign",
+          "named": true
+        },
+        {
+          "type": "modifier",
+          "named": true
+        },
+        {
+          "type": "param_list",
           "named": true
         },
         {
@@ -1521,6 +1556,10 @@
     "named": false
   },
   {
+    "type": "change",
+    "named": false
+  },
+  {
     "type": "coerce_rule",
     "named": false
   },
@@ -1534,6 +1573,10 @@
   },
   {
     "type": "constant",
+    "named": false
+  },
+  {
+    "type": "debug",
     "named": false
   },
   {

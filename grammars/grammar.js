@@ -1,10 +1,16 @@
 module.exports = grammar({
   name: "lambdapi",
 
-  extras: ($) =>
-    [$.comment, /\s/],
+  extras: ($) => [$.comment, /\s/],
 
   rules: {
+    source_file: ($) => repeat($.command),
+
+    // Comments
+    comment: (_) =>
+      choice(seq("//", /.*/), seq("/*", /[^*]*\*+([^/*][^*]*\*+)*/, "/")),
+
+    // ---- Unicode/ASCII alternatives ----
     arrow: (_) => choice("→", "->"),
     assign: (_) => choice("≔", ":="),
     equiv: (_) => choice("≡", "=="),
@@ -13,29 +19,18 @@ module.exports = grammar({
     pi: (_) => choice("Π", "forall"),
     turnstile: (_) => choice("⊢", "|-"),
 
+    // ---- Literals ----
     int: (_) => /-?[0-9]+/,
     float: (_) => /-?[0-9]+\.[0-9]+/,
     string: (_) => /"[^"]*"/,
 
-    source_file: ($) => repeat($.command),
-    comment: (_) =>
-      choice(
-        seq("//", /.*/),
-        seq("/*", /[^*]*\*+([^/*][^*]*\*+)*/, "/")
-      ),
-
-    // begin imitating lambdapi.bnf
-    side: (_) => choice("left", "right"),
-    // ------------------
-    assert: (_) => choice("assert", "assertnot"),
-    // ------------------
+    // ---- <command> ----
     command: ($) =>
       choice(
         $.opaque_command,
         $.require_command,
-        $.require_open_command,
         $.require_as_command,
-        seq($.open_command, repeat($.path), ";"),
+        $.open_command,
         $.symbol_command,
         $.symbol_def_command,
         $.inductive_command,
@@ -44,17 +39,24 @@ module.exports = grammar({
         $.coerce_rule_command,
         $.unif_rule_command,
         $.notation_command,
-        seq($.query, ";")
+        $.query_command,
       ),
 
-    opaque_command: ($) =>
-      seq("opaque", $.qid, ";"),
+    opaque_command: ($) => seq("opaque", $.qid, ";"),
+
+    // require [open | private open] path+ ;
     require_command: ($) =>
-      seq("require", repeat($.path), ";"),
-    require_open_command: ($) =>
-      seq("require", $.open_command, repeat($.path), ";"),
-    require_as_command: ($) =>
-      seq("require", $.path, "as", $.uid, ";"),
+      seq("require", optional(choice("open", seq("private", "open"))),
+          repeat1($.path), ";"),
+
+    // require path as uid ;
+    require_as_command: ($) => seq("require", $.path, "as", $.uid, ";"),
+
+    // [private] open path+ ;
+    open_command: ($) =>
+      seq(optional("private"), "open", repeat1($.path), ";"),
+
+    // symbol declaration (with ":" type, optional proof)
     symbol_command: ($) =>
       seq(
         repeat($.modifier),
@@ -64,8 +66,10 @@ module.exports = grammar({
         ":",
         $.term,
         optional($.proof),
-        ";"
+        ";",
       ),
+
+    // symbol definition (with "≔" body, optional proof)
     symbol_def_command: ($) =>
       seq(
         repeat($.modifier),
@@ -75,40 +79,66 @@ module.exports = grammar({
         optional(seq(":", $.term)),
         $.assign,
         $.term_proof,
-        ";"
+        ";",
       ),
+
+    // inductive type definitions
     inductive_command: ($) =>
       seq(
         optional($.exposition),
         repeat($.param_list),
         "inductive",
-        $.inductive,
-        repeat(seq("with", $.inductive)),
-        ";"
+        sep1($.inductive_def, "with"),
+        ";",
       ),
-    rule_command: ($) =>
-      seq("rule", sep1($.rule, "with"), ";"),
-    builtin_command: ($) =>
-      seq("builtin", $.string, $.assign, $.qid, ";"),
-    coerce_rule_command: ($) =>
-      seq("coerce_rule", $.rule, ";"),
-    unif_rule_command: ($) =>
-      seq("unif_rule", $.unif_rule, ";"),
-    notation_command: ($) =>
-      seq("notation", $.qid, $.notation, ";"),
 
-    // ---- <open_cmd> -------------
-    open_command: (_) =>
+    inductive_def: ($) =>
+      seq(
+        $.uid,
+        repeat($.param_list),
+        ":",
+        $.term,
+        $.assign,
+        optional("|"),
+        sep($.constructor, "|"),
+      ),
+
+    constructor: ($) => seq($.uid, repeat($.param_list), ":", $.term),
+
+    rule_command: ($) => seq("rule", sep1($.rule, "with"), ";"),
+
+    rule: ($) => seq($.term, $.hook_arrow, $.term),
+
+    builtin_command: ($) => seq("builtin", $.string, $.assign, $.qid, ";"),
+
+    coerce_rule_command: ($) => seq("coerce_rule", $.rule, ";"),
+
+    unif_rule_command: ($) => seq("unif_rule", $.unif_rule, ";"),
+
+    unif_rule: ($) =>
+      seq($.equation, $.hook_arrow, "[", sep1($.equation, ";"), "]"),
+
+    equation: ($) => seq($.term, $.equiv, $.term),
+
+    notation_command: ($) => seq("notation", $.qid, $.notation, ";"),
+
+    notation: ($) =>
       choice(
-        "open",
-        seq("private", "open")
+        seq("infix", optional($.side), $.priority),
+        seq("postfix", $.priority),
+        seq("prefix", $.priority),
+        "quantifier",
       ),
 
-    // ---- <query> ----------------
+    side: (_) => choice("left", "right"),
+    priority: ($) => choice($.int, $.float),
+
+    // ---- <query> ----
+    query_command: ($) => seq($.query, ";"),
+
     query: ($) =>
       choice(
-        $.assert_ty_query,
-        $.assert_eq_query,
+        $.assert_query,
         $.compute_query,
         $.print_query,
         $.proofterm_query,
@@ -120,42 +150,44 @@ module.exports = grammar({
         $.type_query,
         $.search_query,
       ),
-    assert_ty_query: ($) =>
+
+    // assert/assertnot ctx ⊢ term : term  OR  term ≡ term
+    assert_query: ($) =>
       seq(
-        $.assert,
+        choice("assert", "assertnot"),
         repeat($.param_list),
         $.turnstile,
         $.term,
-        ":",
-        $.term
+        choice(seq(":", $.term), seq($.equiv, $.term)),
       ),
-    assert_eq_query: ($) =>
-      seq(
-        $.assert,
-        repeat($.param_list),
-        $.turnstile,
-        $.term,
-        ":",
-        $.term
-      ),
+
     compute_query: ($) => seq("compute", $.term),
+
     print_query: ($) => seq("print", optional($.qid_or_rule)),
+
     proofterm_query: (_) => "proofterm",
-    debug_query: (_) => seq(choice("+", "-"), /[a-z]+/),
-    flag_query: ($) => seq("flag", $.string, choice("on", "off")),
+
+    // debug [+|- flags]
+    debug_query: (_) =>
+      seq("debug", optional(seq(choice("+", "-"), /[a-z]+/))),
+
+    flag_query: ($) =>
+      seq("flag", optional(seq($.string, choice("on", "off")))),
+
     prover_query: ($) => seq("prover", $.string),
+
     prover_timeout_query: ($) => seq("prover_timeout", $.int),
+
     verbose_query: ($) => seq("verbose", $.int),
+
     type_query: ($) => seq("type", $.term),
 
-    // ---- <qid_or_rule> ------------
-    qid_or_rule: ($) =>
-      choice($.qid, "unif_rule", "coerce_rule"),
+    // search accepts a complex query language; parse as string for now
+    search_query: ($) => seq("search", $.string),
 
-    // ---- <path> -------------------
-    path: ($) => $.qualified_id,
+    qid_or_rule: ($) => choice($.qid, "unif_rule", "coerce_rule"),
 
-    // ---- <modifier> ---------------
+    // ---- <modifier> ----
     modifier: ($) =>
       choice(
         seq(optional($.side), "associative"),
@@ -167,19 +199,10 @@ module.exports = grammar({
         $.exposition,
       ),
 
-    // ---- <exposition> ---------------
-    exposition: (_) =>
-      choice("private", "protected"),
+    // ---- <exposition> ----
+    exposition: (_) => choice("private", "protected"),
 
-
-    // ---- <uid> --------------------
-    uid: ($) => $.identifier,
-    identifier: ($) => choice($.regular_id, $.escaped_id),
-    id_part: ($) => choice($.regular_id, $.escaped_id),
-    regular_id: (_) => /[^,;\r\t\n(){}\[\]:.`"@$|\/\s]+/,
-    escaped_id: (_) => /\{\|[^|]*\|(\|[^|}]+\|)*\}/,
-
-    // ---- <param_list> -------------
+    // ---- <param_list> ----
     param_list: ($) =>
       choice(
         $.param,
@@ -187,11 +210,10 @@ module.exports = grammar({
         seq("[", repeat1($.param), optional(seq(":", $.term)), "]"),
       ),
 
-    // ---- <param> ------------------
+    // ---- <param> ----
     param: ($) => choice($.uid, "_"),
 
-
-    // ---- <term> -------------------
+    // ---- <term> ----
     term: ($) =>
       choice(
         $.bterm,
@@ -200,7 +222,7 @@ module.exports = grammar({
         prec.right(2, seq($.saterm, $.arrow, $.term)),
       ),
 
-    // ---- <bterm> ------------------
+    // ---- <bterm> ----
     bterm: ($) =>
       choice(
         seq("`", $.term_id, $.binder),
@@ -208,6 +230,7 @@ module.exports = grammar({
         seq($.lambda, $.binder),
         $.let_term,
       ),
+
     let_term: ($) =>
       seq(
         "let",
@@ -219,10 +242,12 @@ module.exports = grammar({
         "in",
         $.term,
       ),
-    // ---- <saterm> ------------------
-    saterm: ($) => repeat1($.aterm),
 
-    // ---- <aterm> ------------------
+    // ---- <saterm> ----
+    // Left-recursive application: f x y z
+    saterm: ($) => prec.left(choice($.aterm, seq($.saterm, $.aterm))),
+
+    // ---- <aterm> ----
     aterm: ($) =>
       choice(
         $.term_id,
@@ -235,86 +260,62 @@ module.exports = grammar({
         $.int,
         $.string,
       ),
-    meta_var: ($) => seq("?", $.int, optional($.env)),
-    pattern_var: ($) => seq("$", choice($.identifier, $.int), optional($.env)),
+
+    // ?name or ?name.[env]  (metavariables use identifiers or integers)
+    meta_var: ($) => seq("?", choice($.identifier, $.int), optional($.env)),
+
+    // $name or $name.[env]
+    pattern_var: ($) =>
+      seq("$", choice($.identifier, $.int), optional($.env)),
+
     wrapped_term: ($) => seq("(", $.term, ")"),
     explicit_term: ($) => seq("[", $.term, "]"),
 
-    // ---- <env> --------------------
-    env: ($) =>
-      seq(".", "[", sep($.term, ";"), "]"),
+    // ---- <env> ----
+    env: ($) => seq(".", "[", sep($.term, ";"), "]"),
 
-    // ---- <term_id> --------------------
-    term_id: ($) =>
-      choice($.qid, $.qid_expl),
+    // ---- <term_id> ----
+    term_id: ($) => choice($.qid, $.qid_expl),
 
-    // ---- <qid> --------------------
-    qid: ($) =>
-      choice($.identifier, $.qualified_id),
+    // ---- <qid> ----
+    qid: ($) => choice($.identifier, $.qualified_id),
 
     qid_expl: ($) =>
-      choice(
-        seq("@", $.identifier),
-        seq("@", $.qualified_id)
-      ),
+      choice(seq("@", $.identifier), seq("@", $.qualified_id)),
 
-    qualified_id: ($) =>
-      seq(repeat1(seq($.id_part, ".")), $.id_part),
+    qualified_id: ($) => seq(repeat1(seq($.id_part, ".")), $.id_part),
 
-    // ---- <binder> ----------------
+    // ---- <binder> ----
     binder: ($) =>
       choice(
         seq(repeat1($.param_list), ",", $.term),
         seq($.param, ":", $.term, ",", $.term),
       ),
 
+    // ---- <term_proof> ----
+    term_proof: ($) => choice($.term, $.proof, seq($.term, $.proof)),
 
-    // ---- <term_proof> ----------------
-    term_proof: ($) =>
-      choice($.term, $.proof, seq($.term, $.proof)),
-
-
-    // ---- <proof> ----------------
+    // ---- <proof> ----
     proof: ($) =>
-      choice(
-        seq(
-          "begin",
-          repeat1($.subproof),
-          $.proof_end
-        ),
-        //
-        seq(
-          "begin",
-          optional($.proof_steps),
-          $.proof_end
-        )
+      seq(
+        "begin",
+        choice(repeat1($.subproof), optional($.proof_steps)),
+        $.proof_end,
       ),
 
-    // ---- <subproof> ----------------
+    // ---- <subproof> ----
     subproof: ($) => seq("{", optional($.proof_steps), "}"),
 
-    // ---- <proof_steps> ----------------
-    proof_steps: ($) =>
-      choice(
-        $.proof_step,
-        seq($.proof_step, ";"),
-        seq($.proof_step, ";", $.proof_steps)
-      ),
+    // ---- <proof_steps> ----
+    proof_steps: ($) => sep1($.proof_step, ";"),
 
-    // ---- <proof_step> ----------------
-    proof_step: ($) =>
-      seq(
-        $.tactic,
-        repeat($.subproof)
-      ),
+    // ---- <proof_step> ----
+    proof_step: ($) => seq($.tactic, repeat($.subproof)),
 
+    // ---- <proof_end> ----
+    proof_end: (_) => choice("abort", "admitted", "end"),
 
-    // ---- <proof_end> ----------------
-    proof_end: (_) =>
-      choice("abort", "admitted", "end"),
-
-
-    // ---- <tactic> ----------------
+    // ---- <tactic> ----
     tactic: ($) =>
       choice(
         $.query,
@@ -340,21 +341,16 @@ module.exports = grammar({
         seq("try", $.tactic),
         seq("why3", optional($.string)),
       ),
+
     rewrite_tactic: ($) =>
-      seq(
-        "rewrite",
-        optional($.side),
-        optional($.rw_patt_spec),
-        $.term
-      ),
+      seq("rewrite", optional($.side), optional($.rw_patt_spec), $.term),
+
     simplify_tactic: ($) =>
-      seq(
-        "simplify",
-        optional(choice($.qid, seq("rule", "off")))
-      ),
+      seq("simplify", optional(choice($.qid, seq("rule", "off")))),
 
+    // ---- <rw_patt> ----
+    rw_patt_spec: ($) => seq(".", "[", $.rw_patt, "]"),
 
-    // ---- <rw_patt> ----------------
     rw_patt: ($) =>
       choice(
         $.term,
@@ -364,96 +360,18 @@ module.exports = grammar({
         seq($.term, "as", $.uid, "in", $.term),
       ),
 
-    // ---- <rw_patt_spec> ----------------
-    rw_patt_spec: ($) => seq(".", "[", $.rw_patt, "]"),
+    // ---- Paths and identifiers ----
+    path: ($) => $.qualified_id,
 
-    // ---- <inductive> ----------------
-    inductive: ($) =>
-      seq(
-        $.uid,
-        repeat($.param_list),
-        ":",
-        $.term,
-        $.assign,
-        optional("|"),
-        sep($.constructor, "|"),
-      ),
+    uid: ($) => $.identifier,
 
-    // ---- <constructor> ----------------
-    constructor: ($) =>
-      seq($.uid, repeat($.param_list), ":", $.term),
+    identifier: ($) => choice($.regular_id, $.escaped_id),
 
-    // ---- <rule> ----------------
-    rule: ($) =>
-      seq($.term, $.hook_arrow, $.term),
+    id_part: ($) => choice($.regular_id, $.escaped_id),
 
-    // ---- <equation> ------------------
-    equation: ($) =>
-      seq($.term, $.equiv, $.term),
+    regular_id: (_) => /[^,;\r\t\n(){}\[\]:.`"@$|\/\s]+/,
 
-    // ---- <unif_rule> ----------------
-    unif_rule: ($) =>
-      choice(
-        $.equation,
-        $.hook_arrow,
-        "[",
-        $.equation,
-        repeat(seq(",", $.equation)),
-        "]"
-      ),
-
-    // ---- <notation> ------------------
-    notation: ($) =>
-      choice(
-        seq("infix", optional($.side), $.priority),
-        seq("postfix", $.priority),
-        seq("prefix", $.priority),
-        "quantifier",
-      ),
-
-    // ---- <float_or_int> ------------------
-    priority: ($) => choice($.int, $.float),
-
-
-    // ---- <maybe_generalize> ------------------
-    maybe_generalize: (_) =>
-      optional("generalize"),
-
-    // ---- <where> ------------------
-    where: ($) =>
-      seq($.uid, $.maybe_generalize),
-
-
-    // ---- <asearch_query> ------------
-    asearch_query: ($) =>
-      choice(
-        seq("type", $.where, $.aterm),
-        seq("rule", $.where, $.aterm),
-        seq($.UID, $.where, $.aterm),
-        seq("(", $.search_query, ")"),
-      ),
-
-    // ---- <csearch_query> ------------
-    csearch_query: ($) =>
-      seq(
-        $.asearch_query,
-        repeat(seq(",", $.asearch_query))
-      ),
-
-    // ---- <ssearch_query> ------------
-    ssearch_query: ($) =>
-      seq(
-        $.csearch_query,
-        repeat(seq(";", $.csearch_query))
-      ),
-
-    // ---- <search_query> ------------
-    search_query: ($) =>
-      choice(
-        $.ssearch_query,
-        seq($.search_query, "|", $.qid)
-      ),
-
+    escaped_id: (_) => /\{\|[^|]*\|(\|[^|}]+\|)*\}/,
   },
 });
 

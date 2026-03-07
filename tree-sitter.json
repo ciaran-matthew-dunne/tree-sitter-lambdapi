@@ -6,8 +6,9 @@
       "camelcase": "LambdaPi",
       "title": "tree-sitter-lambdapi",
       "scope": "source.lambdapi",
+      "path": "grammars",
       "file-types": [
-        "lambdapi"
+        "lp"
       ],
       "injection-regex": "^lambdapi$",
       "class-name": "TreeSitterLambdapi"
