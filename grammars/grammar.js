@@ -305,7 +305,9 @@ module.exports = grammar({
     subproof: ($) => seq("{", optional($.proof_steps), "}"),
 
     // ---- <proof_steps> ----
-    proof_steps: ($) => sep1($.proof_step, ";"),
+    // Steps separated by ";", with optional trailing ";".
+    proof_steps: ($) =>
+      seq(repeat(seq($.proof_step, ";")), $.proof_step, optional(";")),
 
     // ---- <proof_step> ----
     proof_step: ($) => seq($.tactic, repeat($.subproof)),

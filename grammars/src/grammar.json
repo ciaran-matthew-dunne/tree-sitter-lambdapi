@@ -1923,24 +1923,36 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "SYMBOL",
-          "name": "proof_step"
-        },
-        {
           "type": "REPEAT",
           "content": {
             "type": "SEQ",
             "members": [
               {
-                "type": "STRING",
-                "value": ";"
-              },
-              {
                 "type": "SYMBOL",
                 "name": "proof_step"
+              },
+              {
+                "type": "STRING",
+                "value": ";"
               }
             ]
           }
+        },
+        {
+          "type": "SYMBOL",
+          "name": "proof_step"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "STRING",
+              "value": ";"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
         }
       ]
     },
