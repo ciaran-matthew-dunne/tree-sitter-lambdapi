@@ -44,6 +44,18 @@ zig-out/
 *.obj
 *.o
 
+# Generated files (root src/ is a duplicate of grammars/src/)
+/src/parser.c
+/src/grammar.json
+/src/node-types.json
+/src/tree_sitter/
+
+# Dev artifacts
+.claude/
+.ropeproject/
+uv.lock
+lambdapi.so
+
 # Archives
 *.tar.gz
 *.tgz
