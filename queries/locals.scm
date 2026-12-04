@@ -45,7 +45,6 @@
 
 ; Special references
 (term_id) @reference.variable
-(meta_var) @reference.special
 (pattern_var) @reference.special
 
 ; Parameter references

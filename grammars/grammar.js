@@ -1,3 +1,19 @@
+/**
+ * Tree-sitter grammar for Lambdapi (https://github.com/Deducteam/lambdapi).
+ *
+ * Follows the hand-written parser and lexer of Lambdapi
+ * (src/parsing/lpParser.ml, src/parsing/lpLexer.ml) and the BNF in
+ * doc/lambdapi.bnf. Lexical notes:
+ *
+ * - Operators are Unicode only (→ ≔ ≡ ↪ λ Π ⊢). In a .lp file, ASCII
+ *   spellings such as `->` or `:=` are ordinary identifiers.
+ * - A regular identifier is "/" or any non-empty run of characters outside
+ *   ` ,;\r\t\n(){}[]:.\`"@$|/`. Hence `?1` and `?x` are identifiers too, and
+ *   `A→B` (no spaces) is a single identifier.
+ * - Words in search queries (`name`, `concl`, `=`, `>=`...) are identifiers
+ *   for Lambdapi; here they are keywords only where the parser expects them.
+ */
+
 module.exports = grammar({
   name: "lambdapi",
 
@@ -5,17 +21,19 @@ module.exports = grammar({
 
   externals: ($) => [$.comment],
 
+  word: ($) => $.regular_id,
+
   rules: {
     source_file: ($) => repeat($.command),
 
-    // ---- Unicode/ASCII alternatives ----
-    arrow: (_) => choice("→", "->"),
-    assign: (_) => choice("≔", ":="),
-    equiv: (_) => choice("≡", "=="),
-    hook_arrow: (_) => choice("↪", "|->"),
-    lambda: (_) => choice("λ", "\\"),
-    pi: (_) => choice("Π", "forall"),
-    turnstile: (_) => choice("⊢", "|-"),
+    // ---- Operators ----
+    arrow: (_) => "→",
+    assign: (_) => "≔",
+    equiv: (_) => "≡",
+    hook_arrow: (_) => "↪",
+    lambda: (_) => "λ",
+    pi: (_) => "Π",
+    turnstile: (_) => "⊢",
 
     // ---- Literals ----
     int: (_) => /-?[0-9]+/,
@@ -26,6 +44,8 @@ module.exports = grammar({
     command: ($) =>
       choice(
         $.opaque_command,
+        $.typeclass_command,
+        $.instance_command,
         $.require_command,
         $.require_as_command,
         $.open_command,
@@ -42,10 +62,18 @@ module.exports = grammar({
 
     opaque_command: ($) => seq("opaque", $.qid, ";"),
 
+    typeclass_command: ($) => seq("typeclass", $.qid, ";"),
+
+    instance_command: ($) => seq("instance", $.qid, ";"),
+
     // require [open | private open] path+ ;
     require_command: ($) =>
-      seq("require", optional(choice("open", seq("private", "open"))),
-          repeat1($.path), ";"),
+      seq(
+        "require",
+        optional(choice("open", seq("private", "open"))),
+        repeat1($.path),
+        ";",
+      ),
 
     // require path as uid ;
     require_as_command: ($) => seq("require", $.path, "as", $.uid, ";"),
@@ -161,29 +189,77 @@ module.exports = grammar({
 
     compute_query: ($) => seq("compute", $.term),
 
-    print_query: ($) => seq("print", optional($.qid_or_rule)),
+    // print [symbol | "string" | unif_rule | coerce_rule | verbose | ...]
+    // Greedy, like Lambdapi: in `orelse print debug`, `debug` is the argument.
+    print_query: ($) => prec.right(seq("print", optional($.print_arg))),
+
+    print_arg: ($) =>
+      choice(
+        $.qid,
+        $.string,
+        "builtin",
+        "coerce_rule",
+        "debug",
+        "flag",
+        "notation",
+        "prover",
+        "prover_timeout",
+        "unif_rule",
+        "verbose",
+      ),
 
     proofterm_query: (_) => "proofterm",
 
-    // debug [+|- flags]
-    debug_query: (_) =>
-      seq("debug", optional(seq(choice("+", "-"), /[a-z]+/))),
+    // debug [+flags | -flags]
+    debug_query: ($) => seq("debug", optional($.debug_flags)),
+
+    debug_flags: (_) => token(/[+-][a-z]+/),
 
     flag_query: ($) =>
       seq("flag", optional(seq($.string, choice("on", "off")))),
 
-    prover_query: ($) => seq("prover", $.string),
+    prover_query: ($) => seq("prover", optional($.string)),
 
-    prover_timeout_query: ($) => seq("prover_timeout", $.int),
+    prover_timeout_query: ($) => seq("prover_timeout", optional($.int)),
 
-    verbose_query: ($) => seq("verbose", $.int),
+    verbose_query: ($) => seq("verbose", optional($.int)),
 
     type_query: ($) => seq("type", $.term),
 
-    // search accepts a complex query language; parse as string for now
-    search_query: ($) => seq("search", $.string),
+    search_query: ($) => seq("search", $.search),
 
-    qid_or_rule: ($) => choice($.qid, "unif_rule", "coerce_rule"),
+    // ---- search query language ----
+    // <search> ::= <disjunction> ("in" (<id> | <string>))*
+    search: ($) =>
+      seq(
+        sep1($.search_conjunction, "|"),
+        repeat(seq("in", choice($.qid, $.string))),
+      ),
+
+    search_conjunction: ($) => sep1($.search_base, "with"),
+
+    search_base: ($) =>
+      choice(
+        seq("name", "=", $.uid),
+        seq(
+          choice("type", "anywhere"),
+          choice("≥", ">="),
+          optional("generalize"),
+          $.term,
+        ),
+        seq(
+          $.search_where,
+          $.search_relation,
+          optional("generalize"),
+          $.term,
+        ),
+        seq("(", $.search, ")"),
+      ),
+
+    search_where: (_) =>
+      choice("concl", "hyp", "lhs", "rhs", "rule", "spine"),
+
+    search_relation: (_) => choice("=", ">", "≥", ">="),
 
     // ---- <modifier> ----
     modifier: ($) =>
@@ -192,8 +268,10 @@ module.exports = grammar({
         "commutative",
         "constant",
         "injective",
+        "instance",
         "opaque",
         "sequential",
+        "typeclass",
         $.exposition,
       ),
 
@@ -251,7 +329,6 @@ module.exports = grammar({
         $.term_id,
         "_",
         "TYPE",
-        $.meta_var,
         $.pattern_var,
         $.wrapped_term,
         $.explicit_term,
@@ -259,12 +336,8 @@ module.exports = grammar({
         $.string,
       ),
 
-    // ?name or ?name.[env]  (metavariables use identifiers or integers)
-    meta_var: ($) => seq("?", choice($.identifier, $.int), optional($.env)),
-
     // $name or $name.[env]
-    pattern_var: ($) =>
-      seq("$", choice($.identifier, $.int), optional($.env)),
+    pattern_var: ($) => seq("$", $.identifier, optional($.env)),
 
     wrapped_term: ($) => seq("(", $.term, ")"),
     explicit_term: ($) => seq("[", $.term, "]"),
@@ -320,11 +393,15 @@ module.exports = grammar({
       choice(
         $.query,
         "admit",
+        seq("all_hyps", $.term),
         seq("apply", $.term),
         seq("assume", repeat1($.param)),
+        "assumption",
         seq("change", $.term),
         seq("eval", $.term),
         "fail",
+        seq("first_hyp", $.term),
+        seq("focus", $.int),
         seq("generalize", $.uid),
         seq("have", $.uid, ":", $.term),
         "induction",
@@ -369,9 +446,10 @@ module.exports = grammar({
 
     id_part: ($) => choice($.regular_id, $.escaped_id),
 
-    regular_id: (_) => /[^,;\r\t\n(){}\[\]:.`"@$|\/\s]+/,
+    regular_id: (_) => token(choice("/", /[^,;\r\t\n(){}\[\]:.`"@$|\/\s]+/)),
 
-    escaped_id: (_) => /\{\|[^|]*\|(\|[^|}]+\|)*\}/,
+    // {|...|}: any text not containing "|}", between "{|" and "|}"
+    escaped_id: (_) => /\{\|([^|]|\|+[^|}])*\|+\}/,
   },
 });
 

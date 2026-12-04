@@ -28,10 +28,15 @@
 ; proof tactics are @function
 [
   "admit"
+  "all_hyps"
   "apply"
   "assume"
+  "assumption"
+  "change"
   "eval"
   "fail"
+  "first_hyp"
+  "focus"
   "generalize"
   "have"
   "induction"
@@ -41,6 +46,7 @@
   "remove"
   "repeat"
   "rewrite"
+  "set"
   "simplify"
   "solve"
   "symmetry"
@@ -49,19 +55,14 @@
 ] @function
 
 [
-  "λ"
-  "Π"
-  "→"
-  "->"
-  "↪"
-  "|->"
-  "⊢"
-  "|-"
+  (lambda)
+  (pi)
+  (arrow)
+  (hook_arrow)
+  (turnstile)
+  (assign)
+  (equiv)
   "`"
-  "≔"
-  ":="
-  "≡"
-  "=="
   ":"
   "|"
 ] @punctuation
@@ -74,7 +75,9 @@
   "associative"
   "commutative"
   "injective"
+  "instance"
   "sequential"
+  "typeclass"
   "left"
   "right"
   "infix"
@@ -114,11 +117,6 @@
 (param
   "_" @variable.special)
 "_" @variable.special
-
-; Meta variables
-(meta_var
-  "?" @variable.special
-  (int) @number)
 
 ; Pattern variables
 (pattern_var
@@ -177,7 +175,15 @@
   "type"
   "prover"
   "prover_timeout"
+  "debug"
+  "name"
+  "anywhere"
 ] @keyword
+
+(proofterm_query) @keyword
+(search_where) @keyword
+(search_relation) @operator
+(debug_flags) @constant
 
 ; ============================================
 ; PROOF STRUCTURE

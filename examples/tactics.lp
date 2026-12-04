@@ -78,7 +78,7 @@ end;
 // Induction tactic
 symbol add_comm (m n : Nat) : Eq (add m n) (add n m)
 begin
-  induction;
+  induction
   { // Base case: m = zero
     simplify;
     // TODO: need add_zero_r
@@ -95,8 +95,8 @@ end;
 // Have tactic
 symbol use_have (A B : TYPE) (f : A → B) (x : A) : B
 begin
-  have y : A;
-  { apply x }
+  have y : A
+  { apply x };
   apply f;
   apply y
 end;

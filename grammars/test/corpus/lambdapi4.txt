@@ -1,0 +1,749 @@
+================================================================================
+typeclass and instance commands and modifiers
+================================================================================
+
+constant typeclass symbol Eqdec : U → TYPE;
+instance symbol bool_eqdec : Eqdec bool ≔ mk bool;
+typeclass Eqdec;
+instance bool_eqdec;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (command
+    (symbol_command
+      (modifier)
+      (modifier)
+      (uid
+        (identifier
+          (regular_id)))
+      (term
+        (saterm
+          (aterm
+            (term_id
+              (qid
+                (identifier
+                  (regular_id))))))
+        (arrow)
+        (term
+          (saterm
+            (aterm))))))
+  (command
+    (symbol_def_command
+      (modifier)
+      (uid
+        (identifier
+          (regular_id)))
+      (term
+        (saterm
+          (saterm
+            (aterm
+              (term_id
+                (qid
+                  (identifier
+                    (regular_id))))))
+          (aterm
+            (term_id
+              (qid
+                (identifier
+                  (regular_id)))))))
+      (assign)
+      (term_proof
+        (term
+          (saterm
+            (saterm
+              (aterm
+                (term_id
+                  (qid
+                    (identifier
+                      (regular_id))))))
+            (aterm
+              (term_id
+                (qid
+                  (identifier
+                    (regular_id))))))))))
+  (command
+    (typeclass_command
+      (qid
+        (identifier
+          (regular_id)))))
+  (command
+    (instance_command
+      (qid
+        (identifier
+          (regular_id))))))
+
+================================================================================
+proof tactics added in Lambdapi 3/4
+================================================================================
+
+symbol t : P ≔
+begin
+  focus 2;
+  assumption;
+  first_hyp (λ _ _ h, #apply h);
+  all_hyps (λ _ h _, #rewrite "" "" h)
+end;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (command
+    (symbol_def_command
+      (uid
+        (identifier
+          (regular_id)))
+      (term
+        (saterm
+          (aterm
+            (term_id
+              (qid
+                (identifier
+                  (regular_id)))))))
+      (assign)
+      (term_proof
+        (proof
+          (proof_steps
+            (proof_step
+              (tactic
+                (int)))
+            (proof_step
+              (tactic))
+            (proof_step
+              (tactic
+                (term
+                  (saterm
+                    (aterm
+                      (wrapped_term
+                        (term
+                          (bterm
+                            (lambda)
+                            (binder
+                              (param_list
+                                (param))
+                              (param_list
+                                (param))
+                              (param_list
+                                (param
+                                  (uid
+                                    (identifier
+                                      (regular_id)))))
+                              (term
+                                (saterm
+                                  (saterm
+                                    (aterm
+                                      (term_id
+                                        (qid
+                                          (identifier
+                                            (regular_id))))))
+                                  (aterm
+                                    (term_id
+                                      (qid
+                                        (identifier
+                                          (regular_id))))))))))))))))
+            (proof_step
+              (tactic
+                (term
+                  (saterm
+                    (aterm
+                      (wrapped_term
+                        (term
+                          (bterm
+                            (lambda)
+                            (binder
+                              (param_list
+                                (param))
+                              (param_list
+                                (param
+                                  (uid
+                                    (identifier
+                                      (regular_id)))))
+                              (param_list
+                                (param))
+                              (term
+                                (saterm
+                                  (saterm
+                                    (saterm
+                                      (saterm
+                                        (aterm
+                                          (term_id
+                                            (qid
+                                              (identifier
+                                                (regular_id))))))
+                                      (aterm
+                                        (string)))
+                                    (aterm
+                                      (string)))
+                                  (aterm
+                                    (term_id
+                                      (qid
+                                        (identifier
+                                          (regular_id)))))))))))))))))
+          (proof_end))))))
+
+================================================================================
+print and other queries with optional arguments
+================================================================================
+
+print;
+print "hello world!";
+print unif_rule;
+print coerce_rule;
+print Stdlib.Nat.add;
+debug;
+debug +ts;
+debug -u;
+flag;
+flag "eta_equality" on;
+prover;
+prover "Alt-Ergo";
+prover_timeout;
+prover_timeout 5;
+verbose;
+verbose 2;
+proofterm;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (command
+    (query_command
+      (query
+        (print_query))))
+  (command
+    (query_command
+      (query
+        (print_query
+          (print_arg
+            (string))))))
+  (command
+    (query_command
+      (query
+        (print_query
+          (print_arg)))))
+  (command
+    (query_command
+      (query
+        (print_query
+          (print_arg)))))
+  (command
+    (query_command
+      (query
+        (print_query
+          (print_arg
+            (qid
+              (qualified_id
+                (id_part
+                  (regular_id))
+                (id_part
+                  (regular_id))
+                (id_part
+                  (regular_id)))))))))
+  (command
+    (query_command
+      (query
+        (debug_query))))
+  (command
+    (query_command
+      (query
+        (debug_query
+          (debug_flags)))))
+  (command
+    (query_command
+      (query
+        (debug_query
+          (debug_flags)))))
+  (command
+    (query_command
+      (query
+        (flag_query))))
+  (command
+    (query_command
+      (query
+        (flag_query
+          (string)))))
+  (command
+    (query_command
+      (query
+        (prover_query))))
+  (command
+    (query_command
+      (query
+        (prover_query
+          (string)))))
+  (command
+    (query_command
+      (query
+        (prover_timeout_query))))
+  (command
+    (query_command
+      (query
+        (prover_timeout_query
+          (int)))))
+  (command
+    (query_command
+      (query
+        (verbose_query))))
+  (command
+    (query_command
+      (query
+        (verbose_query
+          (int)))))
+  (command
+    (query_command
+      (query
+        (proofterm_query)))))
+
+================================================================================
+print is greedy inside orelse
+================================================================================
+
+symbol t : P ≔ begin orelse print debug solve end;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (command
+    (symbol_def_command
+      (uid
+        (identifier
+          (regular_id)))
+      (term
+        (saterm
+          (aterm
+            (term_id
+              (qid
+                (identifier
+                  (regular_id)))))))
+      (assign)
+      (term_proof
+        (proof
+          (proof_steps
+            (proof_step
+              (tactic
+                (tactic
+                  (query
+                    (print_query
+                      (print_arg))))
+                (tactic))))
+          (proof_end))))))
+
+================================================================================
+search query language
+================================================================================
+
+search name = B in tests;
+search name = B with name = C;
+search name = B in "est";
+search name = B | name = C;
+search concl = generalize P with (hyp ≥ Q | rule > R) in M.N in "x";
+search type >= A → B;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (command
+    (query_command
+      (query
+        (search_query
+          (search
+            (search_conjunction
+              (search_base
+                (uid
+                  (identifier
+                    (regular_id)))))
+            (qid
+              (identifier
+                (regular_id))))))))
+  (command
+    (query_command
+      (query
+        (search_query
+          (search
+            (search_conjunction
+              (search_base
+                (uid
+                  (identifier
+                    (regular_id))))
+              (search_base
+                (uid
+                  (identifier
+                    (regular_id))))))))))
+  (command
+    (query_command
+      (query
+        (search_query
+          (search
+            (search_conjunction
+              (search_base
+                (uid
+                  (identifier
+                    (regular_id)))))
+            (string))))))
+  (command
+    (query_command
+      (query
+        (search_query
+          (search
+            (search_conjunction
+              (search_base
+                (uid
+                  (identifier
+                    (regular_id)))))
+            (search_conjunction
+              (search_base
+                (uid
+                  (identifier
+                    (regular_id))))))))))
+  (command
+    (query_command
+      (query
+        (search_query
+          (search
+            (search_conjunction
+              (search_base
+                (search_where)
+                (search_relation)
+                (term
+                  (saterm
+                    (aterm
+                      (term_id
+                        (qid
+                          (identifier
+                            (regular_id))))))))
+              (search_base
+                (search
+                  (search_conjunction
+                    (search_base
+                      (search_where)
+                      (search_relation)
+                      (term
+                        (saterm
+                          (aterm
+                            (term_id
+                              (qid
+                                (identifier
+                                  (regular_id)))))))))
+                  (search_conjunction
+                    (search_base
+                      (search_where)
+                      (search_relation)
+                      (term
+                        (saterm
+                          (aterm
+                            (term_id
+                              (qid
+                                (identifier
+                                  (regular_id))))))))))))
+            (qid
+              (qualified_id
+                (id_part
+                  (regular_id))
+                (id_part
+                  (regular_id))))
+            (string))))))
+  (command
+    (query_command
+      (query
+        (search_query
+          (search
+            (search_conjunction
+              (search_base
+                (term
+                  (saterm
+                    (aterm
+                      (term_id
+                        (qid
+                          (identifier
+                            (regular_id))))))
+                  (arrow)
+                  (term
+                    (saterm
+                      (aterm
+                        (term_id
+                          (qid
+                            (identifier
+                              (regular_id))))))))))))))))
+
+================================================================================
+unusual regular identifiers
+================================================================================
+
+symbol / : A → A → A;
+symbol * : A → A → A;
+symbol ? : A;
+symbol ?1 : A;
+symbol -> : TYPE;
+symbol \ : TYPE;
+symbol A→B : TYPE;
+symbol name : TYPE;
+symbol = : name → name → TYPE;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (command
+    (symbol_command
+      (uid
+        (identifier
+          (regular_id)))
+      (term
+        (saterm
+          (aterm
+            (term_id
+              (qid
+                (identifier
+                  (regular_id))))))
+        (arrow)
+        (term
+          (saterm
+            (aterm
+              (term_id
+                (qid
+                  (identifier
+                    (regular_id))))))
+          (arrow)
+          (term
+            (saterm
+              (aterm
+                (term_id
+                  (qid
+                    (identifier
+                      (regular_id)))))))))))
+  (command
+    (symbol_command
+      (uid
+        (identifier
+          (regular_id)))
+      (term
+        (saterm
+          (aterm
+            (term_id
+              (qid
+                (identifier
+                  (regular_id))))))
+        (arrow)
+        (term
+          (saterm
+            (aterm
+              (term_id
+                (qid
+                  (identifier
+                    (regular_id))))))
+          (arrow)
+          (term
+            (saterm
+              (aterm
+                (term_id
+                  (qid
+                    (identifier
+                      (regular_id)))))))))))
+  (command
+    (symbol_command
+      (uid
+        (identifier
+          (regular_id)))
+      (term
+        (saterm
+          (aterm
+            (term_id
+              (qid
+                (identifier
+                  (regular_id)))))))))
+  (command
+    (symbol_command
+      (uid
+        (identifier
+          (regular_id)))
+      (term
+        (saterm
+          (aterm
+            (term_id
+              (qid
+                (identifier
+                  (regular_id)))))))))
+  (command
+    (symbol_command
+      (uid
+        (identifier
+          (regular_id)))
+      (term
+        (saterm
+          (aterm)))))
+  (command
+    (symbol_command
+      (uid
+        (identifier
+          (regular_id)))
+      (term
+        (saterm
+          (aterm)))))
+  (command
+    (symbol_command
+      (uid
+        (identifier
+          (regular_id)))
+      (term
+        (saterm
+          (aterm)))))
+  (command
+    (symbol_command
+      (uid
+        (identifier
+          (regular_id)))
+      (term
+        (saterm
+          (aterm)))))
+  (command
+    (symbol_command
+      (uid
+        (identifier
+          (regular_id)))
+      (term
+        (saterm
+          (aterm
+            (term_id
+              (qid
+                (identifier
+                  (regular_id))))))
+        (arrow)
+        (term
+          (saterm
+            (aterm
+              (term_id
+                (qid
+                  (identifier
+                    (regular_id))))))
+          (arrow)
+          (term
+            (saterm
+              (aterm))))))))
+
+================================================================================
+escaped identifiers
+================================================================================
+
+symbol {|a b|} : TYPE;
+symbol {|and|} : TYPE;
+symbol {|a|b|} : TYPE;
+require tests.{|file.with.dot|};
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (command
+    (symbol_command
+      (uid
+        (identifier
+          (escaped_id)))
+      (term
+        (saterm
+          (aterm)))))
+  (command
+    (symbol_command
+      (uid
+        (identifier
+          (escaped_id)))
+      (term
+        (saterm
+          (aterm)))))
+  (command
+    (symbol_command
+      (uid
+        (identifier
+          (escaped_id)))
+      (term
+        (saterm
+          (aterm)))))
+  (command
+    (require_command
+      (path
+        (qualified_id
+          (id_part
+            (regular_id))
+          (id_part
+            (escaped_id)))))))
+
+================================================================================
+comments, including nested and inside qualified identifiers
+================================================================================
+
+/* outer /* nested */ still a comment */
+// line comment
+assert ⊢ tests./*comment*/OK.boolean.true : tests.OK.boolean.B;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (comment)
+  (comment)
+  (command
+    (query_command
+      (query
+        (assert_query
+          (turnstile)
+          (term
+            (saterm
+              (aterm
+                (term_id
+                  (qid
+                    (qualified_id
+                      (id_part
+                        (regular_id))
+                      (comment)
+                      (id_part
+                        (regular_id))
+                      (id_part
+                        (regular_id))
+                      (id_part
+                        (regular_id))))))))
+          (term
+            (saterm
+              (aterm
+                (term_id
+                  (qid
+                    (qualified_id
+                      (id_part
+                        (regular_id))
+                      (id_part
+                        (regular_id))
+                      (id_part
+                        (regular_id))
+                      (id_part
+                        (regular_id)))))))))))))
+
+================================================================================
+qualified integer literal
+================================================================================
+
+assert ⊢ tests.OK.Nat.1 : ℕ;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (command
+    (query_command
+      (query
+        (assert_query
+          (turnstile)
+          (term
+            (saterm
+              (aterm
+                (term_id
+                  (qid
+                    (qualified_id
+                      (id_part
+                        (regular_id))
+                      (id_part
+                        (regular_id))
+                      (id_part
+                        (regular_id))
+                      (id_part
+                        (regular_id))))))))
+          (term
+            (saterm
+              (aterm
+                (term_id
+                  (qid
+                    (identifier
+                      (regular_id))))))))))))

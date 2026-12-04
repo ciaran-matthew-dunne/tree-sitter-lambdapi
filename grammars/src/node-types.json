@@ -1,10 +1,5 @@
 [
   {
-    "type": "arrow",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "assert_query",
     "named": true,
     "fields": {},
@@ -32,11 +27,6 @@
     }
   },
   {
-    "type": "assign",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "aterm",
     "named": true,
     "fields": {},
@@ -50,10 +40,6 @@
         },
         {
           "type": "int",
-          "named": true
-        },
-        {
-          "type": "meta_var",
           "named": true
         },
         {
@@ -188,6 +174,10 @@
           "named": true
         },
         {
+          "type": "instance_command",
+          "named": true
+        },
+        {
           "type": "notation_command",
           "named": true
         },
@@ -221,6 +211,10 @@
         },
         {
           "type": "symbol_def_command",
+          "named": true
+        },
+        {
+          "type": "typeclass_command",
           "named": true
         },
         {
@@ -271,7 +265,17 @@
   {
     "type": "debug_query",
     "named": true,
-    "fields": {}
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "debug_flags",
+          "named": true
+        }
+      ]
+    }
   },
   {
     "type": "env",
@@ -308,11 +312,6 @@
     }
   },
   {
-    "type": "equiv",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "explicit_term",
     "named": true,
     "fields": {},
@@ -346,11 +345,6 @@
         }
       ]
     }
-  },
-  {
-    "type": "hook_arrow",
-    "named": true,
-    "fields": {}
   },
   {
     "type": "id_part",
@@ -445,9 +439,19 @@
     }
   },
   {
-    "type": "lambda",
+    "type": "instance_command",
     "named": true,
-    "fields": {}
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "qid",
+          "named": true
+        }
+      ]
+    }
   },
   {
     "type": "let_term",
@@ -471,29 +475,6 @@
         },
         {
           "type": "uid",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "meta_var",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": true,
-      "types": [
-        {
-          "type": "env",
-          "named": true
-        },
-        {
-          "type": "identifier",
-          "named": true
-        },
-        {
-          "type": "int",
           "named": true
         }
       ]
@@ -650,18 +631,28 @@
         {
           "type": "identifier",
           "named": true
-        },
-        {
-          "type": "int",
-          "named": true
         }
       ]
     }
   },
   {
-    "type": "pi",
+    "type": "print_arg",
     "named": true,
-    "fields": {}
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "qid",
+          "named": true
+        },
+        {
+          "type": "string",
+          "named": true
+        }
+      ]
+    }
   },
   {
     "type": "print_query",
@@ -672,7 +663,7 @@
       "required": false,
       "types": [
         {
-          "type": "qid_or_rule",
+          "type": "print_arg",
           "named": true
         }
       ]
@@ -765,7 +756,7 @@
     "fields": {},
     "children": {
       "multiple": false,
-      "required": true,
+      "required": false,
       "types": [
         {
           "type": "string",
@@ -780,7 +771,7 @@
     "fields": {},
     "children": {
       "multiple": false,
-      "required": true,
+      "required": false,
       "types": [
         {
           "type": "int",
@@ -822,21 +813,6 @@
         },
         {
           "type": "qualified_id",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "qid_or_rule",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": false,
-      "required": false,
-      "types": [
-        {
-          "type": "qid",
           "named": true
         }
       ]
@@ -1072,6 +1048,75 @@
     }
   },
   {
+    "type": "search",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "qid",
+          "named": true
+        },
+        {
+          "type": "search_conjunction",
+          "named": true
+        },
+        {
+          "type": "string",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "search_base",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "search",
+          "named": true
+        },
+        {
+          "type": "search_relation",
+          "named": true
+        },
+        {
+          "type": "search_where",
+          "named": true
+        },
+        {
+          "type": "term",
+          "named": true
+        },
+        {
+          "type": "uid",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "search_conjunction",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "search_base",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "search_query",
     "named": true,
     "fields": {},
@@ -1080,11 +1125,21 @@
       "required": true,
       "types": [
         {
-          "type": "string",
+          "type": "search",
           "named": true
         }
       ]
     }
+  },
+  {
+    "type": "search_relation",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "search_where",
+    "named": true,
+    "fields": {}
   },
   {
     "type": "side",
@@ -1216,6 +1271,10 @@
           "named": true
         },
         {
+          "type": "int",
+          "named": true
+        },
+        {
           "type": "param",
           "named": true
         },
@@ -1316,11 +1375,6 @@
     }
   },
   {
-    "type": "turnstile",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "type_query",
     "named": true,
     "fields": {},
@@ -1330,6 +1384,21 @@
       "types": [
         {
           "type": "term",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "typeclass_command",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "qid",
           "named": true
         }
       ]
@@ -1390,7 +1459,7 @@
     "fields": {},
     "children": {
       "multiple": false,
-      "required": true,
+      "required": false,
       "types": [
         {
           "type": "int",
@@ -1427,19 +1496,7 @@
     "named": false
   },
   {
-    "type": "+",
-    "named": false
-  },
-  {
     "type": ",",
-    "named": false
-  },
-  {
-    "type": "-",
-    "named": false
-  },
-  {
-    "type": "->",
     "named": false
   },
   {
@@ -1451,19 +1508,19 @@
     "named": false
   },
   {
-    "type": ":=",
-    "named": false
-  },
-  {
     "type": ";",
     "named": false
   },
   {
-    "type": "==",
+    "type": "=",
     "named": false
   },
   {
-    "type": "?",
+    "type": ">",
+    "named": false
+  },
+  {
+    "type": ">=",
     "named": false
   },
   {
@@ -1476,10 +1533,6 @@
   },
   {
     "type": "[",
-    "named": false
-  },
-  {
-    "type": "\\",
     "named": false
   },
   {
@@ -1507,8 +1560,20 @@
     "named": false
   },
   {
+    "type": "all_hyps",
+    "named": false
+  },
+  {
+    "type": "anywhere",
+    "named": false
+  },
+  {
     "type": "apply",
     "named": false
+  },
+  {
+    "type": "arrow",
+    "named": true
   },
   {
     "type": "as",
@@ -1523,11 +1588,19 @@
     "named": false
   },
   {
+    "type": "assign",
+    "named": true
+  },
+  {
     "type": "associative",
     "named": false
   },
   {
     "type": "assume",
+    "named": false
+  },
+  {
+    "type": "assumption",
     "named": false
   },
   {
@@ -1560,6 +1633,10 @@
     "named": false
   },
   {
+    "type": "concl",
+    "named": false
+  },
+  {
     "type": "constant",
     "named": false
   },
@@ -1568,8 +1645,16 @@
     "named": false
   },
   {
+    "type": "debug_flags",
+    "named": true
+  },
+  {
     "type": "end",
     "named": false
+  },
+  {
+    "type": "equiv",
+    "named": true
   },
   {
     "type": "escaped_id",
@@ -1584,6 +1669,10 @@
     "named": false
   },
   {
+    "type": "first_hyp",
+    "named": false
+  },
+  {
     "type": "flag",
     "named": false
   },
@@ -1592,7 +1681,7 @@
     "named": true
   },
   {
-    "type": "forall",
+    "type": "focus",
     "named": false
   },
   {
@@ -1601,6 +1690,14 @@
   },
   {
     "type": "have",
+    "named": false
+  },
+  {
+    "type": "hook_arrow",
+    "named": true
+  },
+  {
+    "type": "hyp",
     "named": false
   },
   {
@@ -1624,7 +1721,15 @@
     "named": false
   },
   {
+    "type": "instance",
+    "named": false
+  },
+  {
     "type": "int",
+    "named": true
+  },
+  {
+    "type": "lambda",
     "named": true
   },
   {
@@ -1633,6 +1738,14 @@
   },
   {
     "type": "let",
+    "named": false
+  },
+  {
+    "type": "lhs",
+    "named": false
+  },
+  {
+    "type": "name",
     "named": false
   },
   {
@@ -1658,6 +1771,10 @@
   {
     "type": "orelse",
     "named": false
+  },
+  {
+    "type": "pi",
+    "named": true
   },
   {
     "type": "postfix",
@@ -1724,6 +1841,10 @@
     "named": false
   },
   {
+    "type": "rhs",
+    "named": false
+  },
+  {
     "type": "right",
     "named": false
   },
@@ -1752,6 +1873,10 @@
     "named": false
   },
   {
+    "type": "spine",
+    "named": false
+  },
+  {
     "type": "string",
     "named": true
   },
@@ -1768,7 +1893,15 @@
     "named": false
   },
   {
+    "type": "turnstile",
+    "named": true
+  },
+  {
     "type": "type",
+    "named": false
+  },
+  {
+    "type": "typeclass",
     "named": false
   },
   {
@@ -1796,43 +1929,11 @@
     "named": false
   },
   {
-    "type": "|-",
-    "named": false
-  },
-  {
-    "type": "|->",
-    "named": false
-  },
-  {
     "type": "}",
     "named": false
   },
   {
-    "type": "Π",
-    "named": false
-  },
-  {
-    "type": "λ",
-    "named": false
-  },
-  {
-    "type": "→",
-    "named": false
-  },
-  {
-    "type": "↪",
-    "named": false
-  },
-  {
-    "type": "≔",
-    "named": false
-  },
-  {
-    "type": "≡",
-    "named": false
-  },
-  {
-    "type": "⊢",
+    "type": "≥",
     "named": false
   }
 ]
