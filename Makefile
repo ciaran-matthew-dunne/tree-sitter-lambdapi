@@ -7,7 +7,7 @@ HOMEPAGE_URL := https://github.com/ciaran-matthew-dunne/tree-sitter-lambdapi
 VERSION := 0.1.0
 
 # repository
-SRC_DIR := src
+SRC_DIR := grammars/src
 
 TS ?= tree-sitter
 
@@ -67,7 +67,7 @@ $(LANGUAGE_NAME).pc: bindings/c/$(LANGUAGE_NAME).pc.in
 		-e 's|@CMAKE_INSTALL_PREFIX@|$(PREFIX)|' $< > $@
 
 $(PARSER): $(SRC_DIR)/grammar.json
-	$(TS) generate $^
+	$(TS) generate --abi=14 -o $(SRC_DIR) $^
 
 install: all
 	install -d '$(DESTDIR)$(DATADIR)'/tree-sitter/queries/lambdapi '$(DESTDIR)$(INCLUDEDIR)'/tree_sitter '$(DESTDIR)$(PCLIBDIR)' '$(DESTDIR)$(LIBDIR)'

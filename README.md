@@ -18,6 +18,7 @@ grammars/grammar.js        the grammar
 grammars/src/              generated parser (parser.c, ABI 14) and scanner.c
 grammars/test/corpus/      tree-sitter test corpus
 queries/                   generic highlight/fold/indent/locals/tags queries
+bindings/                  C, Go, Node.js, Python and Rust bindings
 scripts/parse-corpus.sh    parse a directory of .lp files, report failures
 examples/                  sample .lp files
 ```
@@ -48,6 +49,18 @@ To check the grammar against real Lambdapi code:
 ```bash
 scripts/parse-corpus.sh path/to/lambdapi/tests/OK \
   "$(opam var lib)/lambdapi/lib_root/Stdlib"
+```
+
+## Bindings
+
+The bindings compile `grammars/src/` and expose the queries in `queries/`:
+
+```bash
+cargo test                                        # Rust
+make                                              # C: libtree-sitter-lambdapi.{a,so}
+go test ./bindings/go/...                         # Go
+pip install . && python -m unittest discover -s bindings/python/tests  # Python
+npm install && npm test                           # Node.js (needs the tree-sitter package)
 ```
 
 ## License

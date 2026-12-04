@@ -1,7 +1,7 @@
 {
   "name": "tree-sitter-lambdapi",
   "version": "0.1.0",
-  "description": "LambdaPi grammar for tree-sitter",
+  "description": "Lambdapi grammar for tree-sitter",
   "repository": "https://github.com/ciaran-matthew-dunne/tree-sitter-lambdapi",
   "license": "MIT",
   "author": {
@@ -17,13 +17,13 @@
     "lambdapi"
   ],
   "files": [
-    "grammar.js",
+    "grammars/grammar.js",
     "tree-sitter.json",
     "binding.gyp",
     "prebuilds/**",
     "bindings/node/*",
     "queries/*",
-    "src/**",
+    "grammars/src/**",
     "*.wasm"
   ],
   "dependencies": {

@@ -2,14 +2,14 @@ cmake_minimum_required(VERSION 3.13)
 
 project(tree-sitter-lambdapi
         VERSION "0.1.0"
-        DESCRIPTION "LambdaPi grammar for tree-sitter"
+        DESCRIPTION "Lambdapi grammar for tree-sitter"
         HOMEPAGE_URL "https://github.com/ciaran-matthew-dunne/tree-sitter-lambdapi"
         LANGUAGES C)
 
 option(BUILD_SHARED_LIBS "Build using shared libraries" ON)
 option(TREE_SITTER_REUSE_ALLOCATOR "Reuse the library allocator" OFF)
 
-set(TREE_SITTER_ABI_VERSION 15 CACHE STRING "Tree-sitter ABI version")
+set(TREE_SITTER_ABI_VERSION 14 CACHE STRING "Tree-sitter ABI version")
 if(NOT ${TREE_SITTER_ABI_VERSION} MATCHES "^[0-9]+$")
     unset(TREE_SITTER_ABI_VERSION CACHE)
     message(FATAL_ERROR "TREE_SITTER_ABI_VERSION must be an integer")
@@ -19,19 +19,19 @@ include(GNUInstallDirs)
 
 find_program(TREE_SITTER_CLI tree-sitter DOC "Tree-sitter CLI")
 
-add_custom_command(OUTPUT "${CMAKE_CURRENT_SOURCE_DIR}/src/parser.c"
-                   DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/grammar.json"
-                   COMMAND "${TREE_SITTER_CLI}" generate src/grammar.json
+add_custom_command(OUTPUT "${CMAKE_CURRENT_SOURCE_DIR}/grammars/src/parser.c"
+                   DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/grammars/src/grammar.json"
+                   COMMAND "${TREE_SITTER_CLI}" generate grammars/src/grammar.json -o grammars/src
                             --abi=${TREE_SITTER_ABI_VERSION}
                    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
                    COMMENT "Generating parser.c")
 
-add_library(tree-sitter-lambdapi src/parser.c)
-if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/src/scanner.c)
-  target_sources(tree-sitter-lambdapi PRIVATE src/scanner.c)
+add_library(tree-sitter-lambdapi grammars/src/parser.c)
+if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/grammars/src/scanner.c)
+  target_sources(tree-sitter-lambdapi PRIVATE grammars/src/scanner.c)
 endif()
 target_include_directories(tree-sitter-lambdapi
-                           PRIVATE src
+                           PRIVATE grammars/src
                            INTERFACE $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/bindings/c>
                                      $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 

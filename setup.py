@@ -9,10 +9,10 @@ from wheel.bdist_wheel import bdist_wheel
 
 sources = [
     "bindings/python/tree_sitter_lambdapi/binding.c",
-    "src/parser.c",
+    "grammars/src/parser.c",
 ]
-if path.exists("src/scanner.c"):
-    sources.append("src/scanner.c")
+if path.exists("grammars/src/scanner.c"):
+    sources.append("grammars/src/scanner.c")
 
 macros: list[tuple[str, str | None]] = [
     ("PY_SSIZE_T_CLEAN", None),
@@ -47,7 +47,7 @@ class EggInfo(egg_info):
     def find_sources(self):
         super().find_sources()
         self.filelist.recursive_include("queries", "*.scm")
-        self.filelist.include("src/tree_sitter/*.h")
+        self.filelist.include("grammars/src/tree_sitter/*.h")
 
 
 setup(
@@ -64,7 +64,7 @@ setup(
             sources=sources,
             extra_compile_args=cflags,
             define_macros=macros,
-            include_dirs=["src"],
+            include_dirs=["grammars/src"],
             py_limited_api=limited_api,
         )
     ],

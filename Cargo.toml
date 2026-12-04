@@ -1,8 +1,8 @@
 [package]
 name = "tree-sitter-lambdapi"
-description = "tree-sitter for lambdapi"
+description = "Lambdapi grammar for tree-sitter"
 version = "0.1.0"
-authors = ["cmd1"]
+authors = ["Ciarán Dunne <cciaranddunne@gmail.com>"]
 license = "MIT"
 readme = "README.md"
 keywords = ["incremental", "parsing", "tree-sitter", "lambdapi"]
@@ -14,9 +14,11 @@ autoexamples = false
 build = "bindings/rust/build.rs"
 include = [
   "bindings/rust/*",
-  "grammar.js",
+  "grammars/grammar.js",
+  "grammars/src/*.c",
+  "grammars/src/*.json",
+  "grammars/src/tree_sitter/*.h",
   "queries/*",
-  "src/*",
   "tree-sitter.json",
   "LICENSE",
 ]

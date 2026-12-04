@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tree-sitter-lambdapi"
-description = "LambdaPi grammar for tree-sitter"
+description = "Lambdapi grammar for tree-sitter"
 version = "0.1.0"
 keywords = ["incremental", "parsing", "tree-sitter", "lambdapi"]
 classifiers = [
